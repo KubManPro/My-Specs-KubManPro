@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Můj PC Setup</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --cyan: #22d3ee;
+            --violet: #8b5cf6;
+            --dark: #0f172a;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--dark);
+            color: #f8fafc;
+            min-height: 100vh;
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        /* ===================== MOUSE TRAIL ===================== */
+        .trail-dot {
+            position: fixed;
+            width: 6px;
+            height: 6px;
+            background: rgba(255,255,255,0.9);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: opacity 0.4s ease;
+        }
+
+        .custom-cursor {
+            position: fixed;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(34, 211, 238, 0.8);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: transform 0.1s ease;
+        }
+
+        /* ===================== CANVAS ===================== */
+        #starfield {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* ===================== HERO ===================== */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            animation: orbFloat 6s ease-in-out infinite;
+            pointer-events: none;
+        }
+        .orb-1 { width: 500px; height: 500px; background: rgba(6,182,212,0.15); top: -100px; left: -100px; animation-delay: 0s; }
+        .orb-2 { width: 600px; height: 600px; background: rgba(139,92,246,0.15); bottom: -150px; right: -150px; animation-delay: 2s; }
+        .orb-3 { width: 300px; height: 300px; background: rgba(236,72,153,0.1); top: 50%; left: 50%; animation-delay: 4s; }
+
+        @keyframes orbFloat {
+            0%, 100% { transform: translateY(0) scale(1); opacity: 0.5; }
+            50% { transform: translateY(-30px) scale(1.1); opacity: 0.8; }
+        }
+
+        /* Grid pattern overlay */
+        .grid-overlay {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(34,211,238,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(34,211,238,0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+        }
+
+        /* ===================== AVATAR ===================== */
+        .avatar-wrapper {
+            position: relative;
+            margin-bottom: 2.5rem;
+            z-index: 2;
+            display: inline-block;
+        }
+
+        .avatar-ring {
+            position: absolute;
+            inset: -12px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            background: linear-gradient(var(--dark), var(--dark)) padding-box,
+                        linear-gradient(45deg, var(--cyan), var(--violet), #ec4899, var(--cyan)) border-box;
+            animation: rotateBorder 4s linear infinite;
+        }
+
+        @keyframes rotateBorder {
+            to { transform: rotate(360deg); }
+        }
+
+        .avatar-ring-2 {
+            position: absolute;
+            inset: -24px;
+            border-radius: 50%;
+            border: 1px solid rgba(34,211,238,0.2);
+            animation: ping 2s ease-in-out infinite;
+        }
+
+        @keyframes ping {
+            0%, 100% { transform: scale(1); opacity: 0.3; }
+            50% { transform: scale(1.05); opacity: 0.1; }
+        }
+
+        .avatar {
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            object-fit: cover;
+            display: block;
+            position: relative;
+            z-index: 2;
+            box-shadow: 0 0 60px rgba(34,211,238,0.3), 0 0 120px rgba(139,92,246,0.2);
+        }
+
+        /* ===================== TITLE ===================== */
+        .hero-title {
+            font-size: clamp(2.5rem, 6vw, 5rem);
+            font-weight: 900;
+            background: linear-gradient(135deg, #fff 0%, #a5f3fc 40%, #c4b5fd 70%, #f9a8d4 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+            letter-spacing: -0.02em;
+            animation: fadeUp 0.8s ease both;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-subtitle {
+            color: #94a3b8;
+            font-size: 1.2rem;
+            max-width: 40rem;
+            line-height: 1.6;
+            animation: fadeUp 0.8s ease 0.2s both;
+            position: relative;
+            z-index: 2;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .scroll-indicator {
+            margin-top: 3rem;
+            animation: bounce 2s ease infinite;
+            position: relative;
+            z-index: 2;
+        }
+
+        .scroll-indicator span {
+            display: block;
+            width: 24px;
+            height: 40px;
+            border: 2px solid rgba(148,163,184,0.4);
+            border-radius: 12px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .scroll-indicator span::after {
+            content: '';
+            display: block;
+            width: 4px;
+            height: 10px;
+            background: var(--cyan);
+            border-radius: 2px;
+            margin: 6px auto;
+            animation: scrollDot 1.5s ease-in-out infinite;
+        }
+
+        @keyframes scrollDot {
+            0% { transform: translateY(0); opacity: 1; }
+            100% { transform: translateY(14px); opacity: 0; }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(8px); }
+        }
+
+        /* ===================== SPECS SECTION ===================== */
+        .specs-section {
+            position: relative;
+            z-index: 2;
+            padding: 6rem 1.5rem;
+            max-width: 90rem;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+            animation: fadeUp 0.8s ease both;
+        }
+
+        .section-header h2 {
+            font-size: clamp(2rem, 4vw, 3.5rem);
+            font-weight: 800;
+            margin-bottom: 1rem;
+        }
+
+        .gradient-text {
+            background: linear-gradient(to right, var(--cyan), var(--violet));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .section-header p {
+            color: #94a3b8;
+            font-size: 1.1rem;
+        }
+
+        .specs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.5rem;
+        }
+
+        /* ===================== CARDS ===================== */
+        .spec-card {
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(30, 41, 59, 0.8);
+            border-radius: 1.25rem;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            opacity: 0;
+            transform: translateY(40px);
+        }
+
+        .spec-card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .spec-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(34,211,238,0.05), rgba(139,92,246,0.05));
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+
+        .spec-card:hover::before { opacity: 1; }
+
+        .spec-card:hover {
+            transform: translateY(-12px) scale(1.02);
+            border-color: rgba(34,211,238,0.3);
+            box-shadow:
+                0 30px 60px -20px rgba(0,0,0,0.5),
+                0 0 40px rgba(34,211,238,0.1),
+                inset 0 1px 0 rgba(255,255,255,0.05);
+        }
+
+        .card-glow {
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at center, rgba(34,211,238,0.1) 0%, transparent 60%);
+            opacity: 0;
+            transition: opacity 0.4s;
+            pointer-events: none;
+        }
+
+        .spec-card:hover .card-glow { opacity: 1; }
+
+        .card-badge {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            z-index: 2;
+            padding: 0.2rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            color: white;
+        }
+
+        .badge-audio    { background: linear-gradient(to right, #ec4899, #f43f5e); }
+        .badge-gpu      { background: linear-gradient(to right, #22c55e, #10b981); }
+        .badge-cpu      { background: linear-gradient(to right, #3b82f6, #06b6d4); }
+        .badge-ram      { background: linear-gradient(to right, #8b5cf6, #a855f7); }
+        .badge-monitor  { background: linear-gradient(to right, #06b6d4, #14b8a6); }
+        .badge-keyboard { background: linear-gradient(to right, #ef4444, #f43f5e); }
+        .badge-mouse    { background: linear-gradient(to right, #6366f1, #3b82f6); }
+        .badge-storage  { background: linear-gradient(to right, #f97316, #f59e0b); }
+        .badge-other    { background: linear-gradient(to right, #64748b, #475569); }
+
+        .card-icon-area {
+            height: 11rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4.5rem;
+            background: linear-gradient(160deg, #1e293b 0%, #0f172a 100%);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.4s ease;
+        }
+
+        .spec-card:hover .card-icon-area { transform: scale(1.05); }
+
+        .card-icon-area::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 50%;
+            background: linear-gradient(to top, rgba(15,23,42,0.8), transparent);
+        }
+
+        .card-body {
+            padding: 1.5rem;
+        }
+
+        .card-brand {
+            color: var(--cyan);
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 0.25rem;
+        }
+
+        .card-name {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #f1f5f9;
+            margin-bottom: 0.35rem;
+            transition: color 0.3s;
+        }
+
+        .spec-card:hover .card-name { color: #a5f3fc; }
+
+        .card-model {
+            color: #64748b;
+            font-size: 0.85rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .card-specs {
+            color: #475569;
+            font-size: 0.82rem;
+            line-height: 1.7;
+            border-top: 1px solid rgba(30,41,59,0.8);
+            padding-top: 0.75rem;
+        }
+
+        /* ===================== FOOTER ===================== */
+        footer {
+            position: relative;
+            z-index: 2;
+            padding: 3rem 1.5rem;
+            border-top: 1px solid rgba(30,41,59,0.8);
+            text-align: center;
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+
+        footer a { color: var(--cyan); text-decoration: none; }
+        footer a:hover { text-decoration: underline; }
+
+        /* ===================== RESPONSIVE ===================== */
+        @media (max-width: 768px) {
+            .hero { min-height: auto; padding: 5rem 1.5rem 3rem; }
+            .avatar { width: 120px; height: 120px; }
+            .specs-grid { grid-template-columns: 1fr; }
+            .orb-1, .orb-2 { width: 300px; height: 300px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===================== CANVAS HVĚZDY ===================== -->
+    <canvas id="starfield"></canvas>
+
+    <!-- ===================== KURZOR ===================== -->
+    <div class="custom-cursor" id="cursor"></div>
+
+    <!-- ===================== HERO ===================== -->
+    <div class="hero">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+        <div class="grid-overlay"></div>
+
+        <div class="avatar-wrapper">
+            <div class="avatar-ring-2"></div>
+            <div class="avatar-ring"></div>
+            <!--
+                ============================================================
+                📸 JAK PŘIDAT SVŮJ OBRÁZEK:
+                1. Ulož svůj obrázek do stejné složky jako index.html
+                   (např. pojmenuj ho "avatar.jpg")
+                2. Změň src níže na: src="avatar.jpg"
+
+                NEBO použi přímý odkaz z internetu:
+                   src="https://i.imgur.com/TVŮJ_ODKAZ.jpg"
+                ============================================================
+            -->
+            <img src="https://files.kick.com/images/user/78831511/profile_image/conversion/50fda4ce-cd2d-45e1-9f04-76dfbd91f97c-medium.webp" alt="Avatar" class="avatar" id="avatarImg">
+        </div>
+
+        <h1 class="hero-title">Můj Setup</h1>
+        <p class="hero-subtitle">Vítej na mém webu s PC specifikacemi a herním setupem</p>
+
+        <div class="scroll-indicator">
+            <span></span>
+        </div>
+    </div>
+
+    <!-- ===================== SPECS ===================== -->
+    <section class="specs-section">
+        <div class="section-header">
+            <h2>Moje <span class="gradient-text">Specifikace</span></h2>
+            <p>Kompletní přehled mého herního a pracovního setupu</p>
+        </div>
+
+        <div class="specs-grid">
+            <!-- 🎧 SLUCHÁTKA -->
+            <div class="spec-card" data-delay="0">
+                <div class="card-glow"></div>
+                <span class="card-badge badge-audio">Audio</span>
+                <div class="card-icon-area">🎧</div>
+                <div class="card-body">
+                    <p class="card-brand">Sennheiser</p>
+                    <h3 class="card-name">GSP 300</h3>
+                    <p class="card-model">Gaming Headset</p>
+                    <p class="card-specs">7.1 Surround Sound · 53mm ovladače · Odpojitelný mikrofon</p>
+                </div>
+            </div>
+
+            <!-- 🎮 GPU -->
+            <div class="spec-card" data-delay="100">
+                <div class="card-glow"></div>
+                <span class="card-badge badge-gpu">Grafická karta</span>
+                <div class="card-icon-area">🎮</div>
+                <div class="card-body">
+                    <p class="card-brand">NVIDIA</p>
+                    <h3 class="card-name">GeForce RTX 4070 Super</h3>
+                    <p class="card-model">12GB GDDR6X</p>
+                    <p class="card-specs">DLSS 3 · Ray Tracing · 200W TDP</p>
+                </div>
+            </div>
+
+            <!-- 💻 CPU -->
+            <div class="spec-card" data-delay="200">
+                <div class="card-glow"></div>
+                <span class="card-badge badge-cpu">Procesor</span>
+                <div class="card-icon-area">💻</div>
+                <div class="card-body">
+                    <p class="card-brand">AMD</p>
+                    <h3 class="card-name">Ryzen 7 7800X3D</h3>
+                    <p class="card-model">8 jader / 16 vláken</p>
+                    <p class="card-specs">96MB L3 cache · 5.0GHz boost</p>
+                </div>
+            </div>
+
+            <!-- 🧠 RAM -->
+            <div class="spec-card" data-delay="300">
+                <div class="card-glow"></div>
+                <span class="card-badge badge-ram">Paměť RAM</span>
+                <div class="card-icon-area">🧠</div>
+                <div class="card-body">
+                    <p class="card-brand">G.Skill</p>
+                    <h3 class="card-name">Trident Z5 RGB</h3>
+                    <p class="card-model">32GB DDR5</p>
+                    <p class="card-specs">6000MHz · CL30 · RGB osvětlení</p>
+                </div>
+            </div>
+
+            <!-- 🖥️ MONITOR -->
+            <div class="spec-card" data-delay="400">
+                <div class="card-glow"></div>
+                <span class="card-badge badge-monitor">Monitor</span>
+                <div class="card-icon-area">🖥️</div>
+                <div class="card-body">
+                    <p class="card-brand">Samsung</p>
+                    <h3 class="card-name">ROG Swift PG27AQN</h3>
+                    <p class="card-model">34" Samsung Odyssey G5S</p>
+                    <p class="card-specs">165Hz · 1ms · G-Sync · HDR600</p>
+                </div>
+            </div>
+
+            <!-- ⌨️ KLÁVESNICE -->
+            <div class="spec-card" data-delay="500">
+                <div class="card-glow"></div>
+                <span class="card-badge badge-keyboard">Klávesnice</span>
+                <div class="card-icon-area">⌨️</div>
+                <div class="card-body">
+                    <p class="card-brand">dark project fuji 2</p>
+                    <h3 class="card-name">60HE</h3>
+                    <p class="card-model">Rapid Trigger</p>
+                    <p class="card-specs">Spínače g3ms Sapphire: hladký chod bez „pingu“ · RGB · 80%</p>
+                </div>
+            </div>
+
+            <!-- 🖱️ MYŠ -->
+            <div class="spec-card" data-delay="600">
+                <div class="card-glow"></div>
+                <span class="card-badge badge-mouse">Myš</span>
+                <div class="card-icon-area">🖱️</div>
+                <div class="card-body">
+                    <p class="card-brand">Logitech</p>
+                    <h3 class="card-name">G502 HERO</h3>
+                    <p class="card-model">Wired Gaming</p>
+                    <p class="card-specs">121g · hero 25k senzor · 25600 DPI · 1MS odezva</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>© 2026 My Specs &nbsp;·&nbsp; Vytvořil KubManPro </p>
+    </footer>
+
+    <!-- ===================== JAVASCRIPT ===================== -->
+    <script>
+        // ============================================================
+        // 1. STARFIELD CANVAS - animované hvězdy na pozadí
+        // ============================================================
+        const canvas = document.getElementById('starfield');
+        const ctx = canvas.getContext('2d');
+
+        let stars = [];
+        const STAR_COUNT = 200;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        function createStars() {
+            stars = [];
+            for (let i = 0; i < STAR_COUNT; i++) {
+                stars.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    r: Math.random() * 1.5 + 0.3,
+                    opacity: Math.random(),
+                    speed: Math.random() * 0.3 + 0.05,
+                    twinkleSpeed: Math.random() * 0.02 + 0.005,
+                    twinkleDir: Math.random() > 0.5 ? 1 : -1
+                });
+            }
+        }
+
+        function drawStars() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            stars.forEach(star => {
+                star.opacity += star.twinkleSpeed * star.twinkleDir;
+                if (star.opacity >= 1 || star.opacity <= 0) star.twinkleDir *= -1;
+                star.y += star.speed;
+                if (star.y > canvas.height) {
+                    star.y = 0;
+                    star.x = Math.random() * canvas.width;
+                }
+                ctx.beginPath();
+                ctx.arc(star.x, star.y, star.r, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 255, 255, ${star.opacity})`;
+                ctx.fill();
+            });
+            requestAnimationFrame(drawStars);
+        }
+
+        resizeCanvas();
+        createStars();
+        drawStars();
+        window.addEventListener('resize', () => { resizeCanvas(); createStars(); });
+
+        // ============================================================
+        // 2. MOUSE TRAIL - bílá stopa za myší
+        // ============================================================
+        const cursor = document.getElementById('cursor');
+        const trailDots = [];
+        const TRAIL_LENGTH = 20;
+        let mouseX = 0, mouseY = 0;
+
+        for (let i = 0; i < TRAIL_LENGTH; i++) {
+            const dot = document.createElement('div');
+            dot.classList.add('trail-dot');
+            dot.style.width = (6 - i * 0.2) + 'px';
+            dot.style.height = (6 - i * 0.2) + 'px';
+            dot.style.opacity = (1 - i / TRAIL_LENGTH) * 0.8;
+            document.body.appendChild(dot);
+            trailDots.push({ el: dot, x: 0, y: 0 });
+        }
+
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+            cursor.style.left = mouseX + 'px';
+            cursor.style.top = mouseY + 'px';
+        });
+
+        function animateTrail() {
+            let prevX = mouseX, prevY = mouseY;
+            trailDots.forEach((dot, i) => {
+                const speed = 0.3 - i * 0.01;
+                dot.x += (prevX - dot.x) * (speed + 0.1);
+                dot.y += (prevY - dot.y) * (speed + 0.1);
+                dot.el.style.left = dot.x + 'px';
+                dot.el.style.top = dot.y + 'px';
+                dot.el.style.opacity = (1 - i / TRAIL_LENGTH) * 0.7;
+                prevX = dot.x;
+                prevY = dot.y;
+            });
+            requestAnimationFrame(animateTrail);
+        }
+        animateTrail();
+
+        // ============================================================
+        // 3. SCROLL ANIMATIONS - karty se objevují při scrollování
+        // ============================================================
+        const cards = document.querySelectorAll('.spec-card');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const delay = entry.target.dataset.delay || 0;
+                    setTimeout(() => {
+                        entry.target.classList.add('visible');
+                        entry.target.style.transition = `opacity 0.6s ease, transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275), border-color 0.4s, box-shadow 0.4s`;
+                    }, parseInt(delay));
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1 });
+
+        cards.forEach(card => observer.observe(card));
+
+        // ============================================================
+        // 4. CARD MOUSE GLOW - světelný efekt podle pozice myši
+        // ============================================================
+        cards.forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const glow = card.querySelector('.card-glow');
+                if (glow) {
+                    glow.style.background = `radial-gradient(300px circle at ${x}px ${y}px, rgba(34,211,238,0.12), transparent 60%)`;
+                }
+                // 3D tilt efekt
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                const rotateX = (y - centerY) / centerY * -6;
+                const rotateY = (x - centerX) / centerX * 6;
+                card.style.transform = `translateY(-12px) scale(1.02) perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = '';
+            });
+        });
+
+        // ============================================================
+        // 5. PARALLAX - orbs se pohybují s myší
+        // ============================================================
+        const orbs = document.querySelectorAll('.orb');
+        document.addEventListener('mousemove', (e) => {
+            const x = (e.clientX / window.innerWidth - 0.5) * 30;
+            const y = (e.clientY / window.innerHeight - 0.5) * 30;
+            orbs.forEach((orb, i) => {
+                const depth = (i + 1) * 0.4;
+                orb.style.transform = `translate(${x * depth}px, ${y * depth}px)`;
+            });
+        });
+    </script>
+</body>
+</html>
